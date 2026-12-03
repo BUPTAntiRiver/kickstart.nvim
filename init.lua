@@ -675,6 +675,10 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         -- You can add other tools here that you want Mason to install
+        -- conform.nvim's python formatter (see formatters_by_ft below)
+        'ruff',
+        -- nvim-lint's markdown linter (see kickstart.plugins.lint)
+        'markdownlint',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -719,9 +723,13 @@ require('lazy').setup({
       formatters_by_ft = {
         lua = { 'stylua' },
         -- Conform can also run multiple formatters sequentially
-        python = { 'isort', 'black' },
-        c = { 'clangd' },
-        cpp = { 'clangd' },
+        -- ruff_organize_imports sorts imports (ruff's default rules skip I001),
+        -- then ruff_format formats -- both in the same fast binary.
+        python = { 'ruff_organize_imports', 'ruff_format' },
+        -- c/cpp: deliberately no conform formatter -- `clangd` is an LSP, not a
+        -- conform formatter (that's the "Unknown formatter" error). clangd does
+        -- format over LSP, and `lsp_format = 'fallback'` picks it up.
+        -- Prefer the CLI? use 'clang-format' here and :MasonInstall clang-format.
         -- You can use 'stop_after_first' to run the first available formatter from the list
         -- javascript = { "prettierd", "prettier", stop_after_first = true },
       },
